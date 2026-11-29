@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { registerWithEmail } from '@/services/firebase/auth.service';
 import { isFirebaseConfigured } from '@/services/firebase/firebase';
 import { ErrorState } from '@/components/common/ErrorState';
+import { PasswordInput } from '@/components/common/PasswordInput';
 
 const registerSchema = z
   .object({
@@ -112,12 +113,10 @@ export function RegisterPage() {
             <label htmlFor="reg-password" className="block text-sm font-medium text-[#38332E]">
               Password
             </label>
-            <input
+            <PasswordInput
               id="reg-password"
-              type="password"
               autoComplete="new-password"
               {...register('password')}
-              className="mt-1.5 w-full rounded-lg border border-[#E9E1D5] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#38332E]"
               placeholder="At least 8 characters"
             />
             {errors.password ? (
@@ -129,12 +128,10 @@ export function RegisterPage() {
             <label htmlFor="reg-confirm" className="block text-sm font-medium text-[#38332E]">
               Confirm Password
             </label>
-            <input
+            <PasswordInput
               id="reg-confirm"
-              type="password"
               autoComplete="new-password"
               {...register('confirmPassword')}
-              className="mt-1.5 w-full rounded-lg border border-[#E9E1D5] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#38332E]"
               placeholder="Repeat password"
             />
             {errors.confirmPassword ? (

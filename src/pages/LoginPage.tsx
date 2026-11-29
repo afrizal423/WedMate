@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginWithEmail } from '@/services/firebase/auth.service';
 import { isFirebaseConfigured } from '@/services/firebase/firebase';
 import { ErrorState } from '@/components/common/ErrorState';
+import { PasswordInput } from '@/components/common/PasswordInput';
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -82,12 +83,10 @@ export function LoginPage() {
             <label htmlFor="login-password" className="block text-sm font-medium text-[#38332E]">
               Password
             </label>
-            <input
+            <PasswordInput
               id="login-password"
-              type="password"
               autoComplete="current-password"
               {...register('password')}
-              className="mt-1.5 w-full rounded-lg border border-[#E9E1D5] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#38332E]"
               placeholder="Minimum 6 characters"
             />
             {errors.password ? (
