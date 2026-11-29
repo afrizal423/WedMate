@@ -9,6 +9,7 @@ import {
   query,
   orderBy,
   runTransaction,
+  arrayUnion,
   serverTimestamp,
 } from 'firebase/firestore';
 import { firestoreDb } from './firebase';
@@ -146,22 +147,19 @@ export async function joinWorkspaceByInviteCode(params: {
   const wsRef = doc(db, 'workspaces', inviteData.workspaceId);
   const now = new Date().toISOString();
 
-  const updatedWorkspace = await runTransaction(db, async (tx) => {
-    const wsSnap = await tx.get(wsRef);
-    if (!wsSnap.exists()) {
-      throw new Error('Target wedding workspace no longer exists.');
+  await runTransaction(db, async (tx) => {
+    const freshInvite = await tx.get(inviteRef);
+    if (!freshInvite.exists()) {
+      throw new Error('Invitation code not found.');
     }
-    const ws = wsSnap.data() as WeddingWorkspace;
-    if (ws.memberIds.includes(params.uid)) {
-      return ws;
-    }
-    if (ws.memberIds.length >= 2) {
-      throw new Error('This wedding workspace already has two active members.');
+    const freshData = freshInvite.data() as { workspaceId: string; used: boolean };
+    if (freshData.used) {
+      throw new Error('This invitation code has already been used.');
     }
 
-    const nextMembers = [...ws.memberIds, params.uid];
+    // Update memberIds without reading wsRef beforehand (non-members cannot read workspaces).
     tx.update(wsRef, {
-      memberIds: nextMembers,
+      memberIds: arrayUnion(params.uid),
       updatedAt: now,
     });
     tx.update(inviteRef, {
@@ -169,8 +167,12 @@ export async function joinWorkspaceByInviteCode(params: {
       usedBy: params.uid,
       usedAt: now,
     });
-    return { ...ws, memberIds: nextMembers, updatedAt: now };
   });
+
+  const updatedWorkspace = await fetchWorkspace(inviteData.workspaceId);
+  if (!updatedWorkspace) {
+    throw new Error('Target wedding workspace no longer exists.');
+  }
 
   const member: WorkspaceMember = {
     uid: params.uid,
